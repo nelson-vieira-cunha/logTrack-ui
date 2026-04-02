@@ -1,0 +1,167 @@
+<mat-toolbar color="primary" class="toolbar">
+  <span class="logo">🚛 LogiTrack</span>
+  <span class="spacer"></span>
+  <button mat-button routerLink="/viagens">Viagens</button>
+  <button mat-button routerLink="/manutencoes">Manutenções</button>
+</mat-toolbar>
+
+<div class="page">
+
+  <!-- ================= DASHBOARD ================= -->
+  <div class="dashboard" *ngIf="relatorio">
+
+    <h2 class="section-title">Dashboard</h2>
+
+    <div class="metrics">
+
+      <mat-card class="metric">
+        <div class="metric-title">Total KM</div>
+        <div class="metric-value">{{ relatorio.totalKmFrota | number }}</div>
+      </mat-card>
+
+      <mat-card class="metric">
+        <div class="metric-title">Total Viagens</div>
+        <div class="metric-value">{{ relatorio.totalViagens }}</div>
+      </mat-card>
+
+      <mat-card class="metric">
+        <div class="metric-title">Média KM</div>
+        <div class="metric-value">{{ relatorio.mediaKm | number }}</div>
+      </mat-card>
+
+    </div>
+
+    <mat-card class="categoria-card">
+      <h3>Volume por Categoria</h3>
+
+      <div class="categoria-item"
+           *ngFor="let item of relatorio.volumePorCategoria">
+
+        <span>{{ item[0] }}</span>
+
+        <mat-progress-bar
+          mode="determinate"
+          [value]="(item[1] / relatorio.totalViagens) * 100">
+        </mat-progress-bar>
+
+        <span class="qtd">{{ item[1] }}</span>
+
+      </div>
+    </mat-card>
+
+  </div>
+
+  <div class="dashboard" *ngIf="dashboard">
+
+  <h2 class="section-title">Dashboard Avançado</h2>
+
+  <!-- ================= KPIs ================= -->
+  <div class="metrics">
+
+    <!-- Projeção Financeira -->
+    <mat-card class="metric highlight">
+      <div class="metric-title">Projeção Financeira (Mês)</div>
+      <div class="metric-value">
+        R$ {{ dashboard.projecaoFinanceira | number:'1.2-2' }}
+      </div>
+    </mat-card>
+
+    <!-- Veículo mais utilizado -->
+    <mat-card class="metric">
+      <div class="metric-title">Veículo Mais Utilizado</div>
+      <div class="metric-value">
+        {{ dashboard.rankingUtilizacao[0] }}
+      </div>
+      <div class="metric-sub">
+        {{ dashboard.rankingUtilizacao[1] }} KM
+      </div>
+    </mat-card>
+
+  </div>
+
+  <!-- ================= CRONOGRAMA ================= -->
+  <mat-card class="card">
+
+    <div class="card-header">
+      <h3>Cronograma de Manutenção</h3>
+      <span class="badge">Próximas 5</span>
+    </div>
+
+    <div class="timeline">
+
+      <div class="timeline-item"
+           *ngFor="let m of dashboard.proximasManutencoes">
+
+        <div class="timeline-date">
+          {{ m.dataInicio | date:'dd/MM' }}
+        </div>
+
+        <div class="timeline-content">
+          <div class="title">{{ m.tipoServico }}</div>
+          <div class="sub">
+            Status: {{ m.status }}
+          </div>
+        </div>
+
+        <div class="timeline-value">
+          R$ {{ m.custoEstimado | number:'1.2-2' }}
+        </div>
+
+      </div>
+
+    </div>
+
+  </mat-card>
+
+</div>
+
+  
+
+  <!-- ================= FORM ================= -->
+  <mat-card class="form-card">
+
+    <h2 class="section-title">Nova Viagem</h2>
+
+    <form [formGroup]="form" class="form">
+
+      <mat-form-field appearance="outline">
+        <mat-label>Veículo</mat-label>
+        <input matInput type="number" formControlName="veiculo">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Data Saída</mat-label>
+        <input matInput type="datetime-local" formControlName="dataSaida">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Data Chegada</mat-label>
+        <input matInput type="datetime-local" formControlName="dataChegada">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Origem</mat-label>
+        <input matInput formControlName="origem">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Destino</mat-label>
+        <input matInput formControlName="destino">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>KM Percorrida</mat-label>
+        <input matInput type="number" formControlName="kmPercorrida">
+      </mat-form-field>
+
+    </form>
+
+    <div class="form-actions">
+      <button mat-raised-button color="primary" (click)="salvar()">
+        Salvar Viagem
+      </button>
+    </div>
+
+  </mat-card>
+
+</div>
